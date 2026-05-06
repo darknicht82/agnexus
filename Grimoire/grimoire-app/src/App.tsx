@@ -154,10 +154,28 @@ function App() {
 
   const [logContent, setLogContent] = useState<string>("");
   const [showLog, setShowLog] = useState(false);
+  const [serverOnline, setServerOnline] = useState(false);
+
+  // Verificar que el servidor esté funcionando
+  useEffect(() => {
+    fetch('http://localhost:3001/api/ping')
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'ok') {
+          setServerOnline(true);
+        }
+      })
+      .catch(() => {
+        setServerOnline(false);
+      });
+  }, []);
 
   const fetchLog = async () => {
     try {
       const res = await fetch('http://localhost:3001/api/log');
+      if (!res.ok) {
+        throw new Error('Error HTTP: ' + res.status);
+      }
       const data = await res.json();
       setLogContent(data.log);
       setShowLog(true);
@@ -302,9 +320,15 @@ function App() {
         </AccordionSection>
 
         <div className="mt-8 text-center">
+          {!serverOnline && (
+            <div className="mb-4 bg-red-900/20 border border-red-700/50 p-3 rounded-lg text-red-200/80 text-sm">
+              ⚠️ El servidor backend no está respondiendo. Asegúrate de que el servidor esté ejecutándose.
+            </div>
+          )}
           <button
             onClick={fetchLog}
-            className="bg-[#2a2a2e] hover:bg-[#3a3a3e] text-[#f0f0f0] px-4 py-2 rounded text-sm font-bold uppercase transition-colors"
+            disabled={!serverOnline}
+            className={`bg-[#2a2a2e] hover:bg-[#3a3a3e] text-[#f0f0f0] px-4 py-2 rounded text-sm font-bold uppercase transition-colors ${!serverOnline ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             📋 Ver Log
           </button>

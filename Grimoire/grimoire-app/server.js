@@ -168,6 +168,10 @@ app.get('/api/session', (req, res) => {
   }
 });
 
+app.get('/api/ping', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
 app.get('/api/log', (req, res) => {
   const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
   try {
