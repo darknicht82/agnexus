@@ -1,6 +1,6 @@
 -- ============================================================
--- GRIMOIRE: Palworld Professional Trainer (v2.3.0)
--- DUMP AUTOMÁTICO + BÚSQUEDA DINÁMICA DE PROPIEDADES
+-- GRIMOIRE: Palworld Professional Trainer (v2.3.1)
+-- LOGS A ARCHIVO + DUMP AUTOMÁTICO + BÚSQUEDA DINÁMICA
 -- ============================================================
 
 local JSON = require("JSON")
@@ -18,6 +18,9 @@ local function logToFile(text)
     end
 end
 
+-- Log de inicio
+logToFile("Motor v2.3.1 iniciado")
+
 local function updateState()
     local f = io.open(IPC_PATH, "r")
     if f then
@@ -26,7 +29,15 @@ local function updateState()
         if content and content ~= "" then
             local ok, data = pcall(JSON.decode, content)
             if ok and data then
-                for k, v in pairs(data) do GrimoireState[k] = v end
+                for k, v in pairs(data) do
+                    if GrimoireState[k] ~= v then
+                        local status = v and "ACTIVADO" or "DESACTIVADO"
+                        if type(v) == "boolean" then
+                            logToFile(string.format("IPC -> %s: %s", k, status))
+                        end
+                    end
+                    GrimoireState[k] = v
+                end
             end
         end
     end
@@ -263,10 +274,14 @@ LoopAsync(1000, function()
         
         -- Aplicar trucos
         applyCheats(pc.Pawn)
+        
+        logToFile("Ciclo ejecutado - Pawn presente")
+    else
+        logToFile("Ciclo ejecutado - Sin Pawn")
     end
     
     return false
 end)
 
-logToFile("Motor v2.3.0 iniciado")
-print("[Grimoire] Motor v2.3.0 (Dump Automático + Búsqueda Dinámica) ACTIVADO.")
+logToFile("Motor v2.3.1 iniciado")
+print("[Grimoire] Motor v2.3.1 (Logs a archivo) ACTIVADO.")

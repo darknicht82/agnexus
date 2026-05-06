@@ -168,6 +168,20 @@ app.get('/api/session', (req, res) => {
   }
 });
 
+app.get('/api/log', (req, res) => {
+  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  try {
+    if (fs.existsSync(logPath)) {
+      const data = fs.readFileSync(logPath, 'utf8');
+      res.json({ log: data });
+    } else {
+      res.json({ log: "No hay logs aún. El script Lua no se ha ejecutado." });
+    }
+  } catch (error) {
+    res.json({ log: "Error leyendo log: " + error.message });
+  }
+});
+
 const PORT = 3001;
 app.listen(PORT, () => {
   console.log(`[Grimoire Backend] Escuchando en http://localhost:${PORT}`);

@@ -152,6 +152,21 @@ function App() {
     sendIPC(newCheats);
   };
 
+  const [logContent, setLogContent] = useState<string>("");
+  const [showLog, setShowLog] = useState(false);
+
+  const fetchLog = async () => {
+    try {
+      const res = await fetch('http://localhost:3001/api/log');
+      const data = await res.json();
+      setLogContent(data.log);
+      setShowLog(true);
+    } catch (err) {
+      setLogContent("Error al obtener log: " + err);
+      setShowLog(true);
+    }
+  };
+
   const activeGame = detectedGames[selectedGameIdx];
 
   return (
@@ -285,7 +300,28 @@ function App() {
           <ToggleSwitch label="Límites de Mundo (Bypass 1000x)" active={cheats.externalMods.vuxWorldSettings1000} onToggle={() => handleToggle('externalMods', 'vuxWorldSettings1000')} />
           <ToggleSwitch label="Rango de Base Extendido (200x)" active={cheats.externalMods.extendedBaseRange} onToggle={() => handleToggle('externalMods', 'extendedBaseRange')} />
         </AccordionSection>
+
+        <div className="mt-8 text-center">
+          <button
+            onClick={fetchLog}
+            className="bg-[#2a2a2e] hover:bg-[#3a3a3e] text-[#f0f0f0] px-4 py-2 rounded text-sm font-bold uppercase transition-colors"
+          >
+            📋 Ver Log
+          </button>
+        </div>
       </main>
+
+      {showLog && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50" onClick={() => setShowLog(false)}>
+          <div className="bg-[#121214] border border-[#2a2a2e] rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[80vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-bold text-[#f0f0f0]">📋 Log de Grimoire</h2>
+              <button onClick={() => setShowLog(false)} className="text-[#888] hover:text-[#f0f0f0] text-xl">&times;</button>
+            </div>
+            <pre className="text-xs text-[#ccc] whitespace-pre-wrap font-mono bg-[#0a0a0c] p-4 rounded max-h-[60vh] overflow-auto">{logContent}</pre>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
