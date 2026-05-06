@@ -3,10 +3,17 @@ import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { exec } from 'child_process';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Servir archivos estáticos del frontend compilado
+app.use(express.static(path.join(__dirname, 'dist')));
 
 // Posibles letras de disco en Windows
 const drives = ['C:', 'D:', 'E:', 'F:', 'G:', 'H:', 'I:', 'J:', 'Z:'];
@@ -208,6 +215,11 @@ app.get('/api/log', (req, res) => {
     console.error('[Grimoire Backend] Error leyendo log:', error.message);
     res.json({ log: "Error leyendo log: " + error.message });
   }
+});
+
+// Fallback para SPA: servir index.html para cualquier ruta no API
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
 const PORT = 3001;
