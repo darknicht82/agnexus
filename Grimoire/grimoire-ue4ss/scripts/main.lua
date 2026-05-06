@@ -300,19 +300,6 @@ local function applyCheats(pawn)
     end)
 end
 
--- Función para actualizar el archivo session.json
-local function updateSessionFile(sessionState)
-    local sessionPath = "F:\\Projects\\agnexus\\Grimoire\\session.json"
-    local f = io.open(sessionPath, "w")
-    if f then
-        f:write('{"session": "' .. sessionState .. '"}')
-        f:close()
-        logToFile("session.json actualizado a: " .. sessionState)
-    else
-        logToFile("ERROR: No se pudo abrir session.json para escritura")
-    end
-end
-
 -- Hook de posesión: se ejecuta cuando el jugador aparece en el mundo
 RegisterHook("/Script/Engine.PlayerController:ServerAcknowledgePossession", function(self)
     logToFile("Hook de posesión disparado")
