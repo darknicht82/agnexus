@@ -22,6 +22,13 @@ end
 logToFile("Motor v2.4.0 (Modo Pasivo) iniciado")
 logToFile("Script Lua cargado correctamente")
 
+-- Intento adicional de log en ruta anterior para depuración
+local fallbackLog = io.open("F:\\Projects\\agnexus\\Grimoire\\grimoire_log.txt", "a")
+if fallbackLog then
+    fallbackLog:write(os.date("%Y-%m-%d %H:%M:%S") .. " - Script Lua cargado (fallback)\n")
+    fallbackLog:close()
+end
+
 -- Función para actualizar el archivo session.json
 local function updateSessionFile(sessionState)
     local sessionPath = "H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire\\session.json"
