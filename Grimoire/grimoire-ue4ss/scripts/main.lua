@@ -50,6 +50,14 @@ local function updateState()
             end
         end
     end
+    
+    -- Actualizar session.json según el estado del jugador
+    local pc = FindFirstOf("PlayerController")
+    if pc and pc:IsValid() and pc.Pawn then
+        updateSessionFile("Partida en curso")
+    else
+        updateSessionFile("Menu Principal")
+    end
 end
 
 -- Función para hacer dump de todas las propiedades de un objeto
@@ -263,6 +271,19 @@ local function applyCheats(pawn)
     end)
 end
 
+-- Función para actualizar el archivo session.json
+local function updateSessionFile(sessionState)
+    local sessionPath = "F:\\Projects\\agnexus\\Grimoire\\session.json"
+    local f = io.open(sessionPath, "w")
+    if f then
+        f:write('{"session": "' .. sessionState .. '"}')
+        f:close()
+        logToFile("session.json actualizado a: " .. sessionState)
+    else
+        logToFile("ERROR: No se pudo abrir session.json para escritura")
+    end
+end
+
 -- Hook de posesión: se ejecuta cuando el jugador aparece en el mundo
 RegisterHook("/Script/Engine.PlayerController:ServerAcknowledgePossession", function(self)
     logToFile("Hook de posesión disparado")
@@ -270,6 +291,7 @@ RegisterHook("/Script/Engine.PlayerController:ServerAcknowledgePossession", func
     if pc and pc.Pawn then
         performDump(pc.Pawn)
         applyCheats(pc.Pawn)
+        updateSessionFile("Partida en curso")
         logToFile("Hook de posesión ejecutado correctamente")
     else
         logToFile("Hook de posesión: pc o pc.Pawn no válido")
