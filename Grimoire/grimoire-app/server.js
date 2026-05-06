@@ -89,7 +89,7 @@ app.get('/api/detect-game', (req, res) => {
   const detectedGames = performDetectionAndDeploy();
   console.log(`[Grimoire Backend] Juegos detectados: ${detectedGames.length}`);
   // Agregar log de detección
-  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  const logPath = path.join('H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire', 'grimoire_log.txt');
   const logEntry = `[${new Date().toISOString()}] Detección de juegos: ${detectedGames.length} encontrados\n`;
   fs.appendFileSync(logPath, logEntry, 'utf8');
   res.json({
@@ -105,7 +105,7 @@ app.post('/api/launch-game', (req, res) => {
   console.log(`[Grimoire] Launching ${type} from ${gamePath}...`);
   
   // Agregar log de lanzamiento
-  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  const logPath = path.join('H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire', 'grimoire_log.txt');
   const logEntry = `[${new Date().toISOString()}] Lanzando juego ${type} desde ${gamePath}\n`;
   fs.appendFileSync(logPath, logEntry, 'utf8');
   
@@ -172,7 +172,7 @@ app.get('/api/status', (req, res) => {
 });
 
 app.get('/api/session', (req, res) => {
-  const sessionPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'session.json');
+  const sessionPath = path.join('H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire', 'session.json');
   try {
     if (fs.existsSync(sessionPath)) {
       const data = fs.readFileSync(sessionPath, 'utf8');

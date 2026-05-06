@@ -5,7 +5,7 @@
 
 local JSON = require("JSON")
 local IPC_PATH = "F:\\Projects\\agnexus\\Grimoire\\ipc.json"
-local LOG_PATH = "F:\\Projects\\agnexus\\Grimoire\\grimoire_log.txt"
+local LOG_PATH = "H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire\\grimoire_log.txt"
 local DUMP_PATH = "F:\\Projects\\agnexus\\Grimoire\\pawn_dump.txt"
 local GrimoireState = {}
 local dumpDone = false
@@ -24,7 +24,7 @@ logToFile("Script Lua cargado correctamente")
 
 -- Función para actualizar el archivo session.json
 local function updateSessionFile(sessionState)
-    local sessionPath = "F:\\Projects\\agnexus\\Grimoire\\session.json"
+    local sessionPath = "H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire\\session.json"
     local f = io.open(sessionPath, "w")
     if f then
         f:write('{"session": "' .. sessionState .. '"}')
