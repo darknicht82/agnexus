@@ -20,9 +20,11 @@ local function logToFile(text)
 end
 
 logToFile("Motor v2.4.0 (Modo Pasivo) iniciado")
+logToFile("Script Lua cargado correctamente")
 
 -- Lee el IPC y detecta cambios
 local function updateState()
+    logToFile("updateState() ejecutado")
     local f = io.open(IPC_PATH, "r")
     if f then
         local content = f:read("*a")
@@ -263,11 +265,14 @@ end
 
 -- Hook de posesión: se ejecuta cuando el jugador aparece en el mundo
 RegisterHook("/Script/Engine.PlayerController:ServerAcknowledgePossession", function(self)
+    logToFile("Hook de posesión disparado")
     local pc = self:get()
     if pc and pc.Pawn then
         performDump(pc.Pawn)
         applyCheats(pc.Pawn)
-        logToFile("Hook de posesión ejecutado")
+        logToFile("Hook de posesión ejecutado correctamente")
+    else
+        logToFile("Hook de posesión: pc o pc.Pawn no válido")
     end
 end)
 

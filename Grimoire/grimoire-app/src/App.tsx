@@ -342,7 +342,11 @@ function App() {
               <h2 className="text-lg font-bold text-[#f0f0f0]">📋 Log de Grimoire</h2>
               <button onClick={() => setShowLog(false)} className="text-[#888] hover:text-[#f0f0f0] text-xl">&times;</button>
             </div>
-            <pre className="text-xs text-[#ccc] whitespace-pre-wrap font-mono bg-[#0a0a0c] p-4 rounded max-h-[60vh] overflow-auto">{logContent}</pre>
+            {logContent ? (
+              <pre className="text-xs text-[#ccc] whitespace-pre-wrap font-mono bg-[#0a0a0c] p-4 rounded max-h-[60vh] overflow-auto">{logContent}</pre>
+            ) : (
+              <p className="text-[#888] text-sm">No hay logs aún. Asegúrate de que el juego esté abierto y que el script Lua se haya ejecutado.</p>
+            )}
           </div>
         </div>
       )}

@@ -87,6 +87,11 @@ function performDetectionAndDeploy() {
 
 app.get('/api/detect-game', (req, res) => {
   const detectedGames = performDetectionAndDeploy();
+  console.log(`[Grimoire Backend] Juegos detectados: ${detectedGames.length}`);
+  // Agregar log de detección
+  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  const logEntry = `[${new Date().toISOString()}] Detección de juegos: ${detectedGames.length} encontrados\n`;
+  fs.appendFileSync(logPath, logEntry, 'utf8');
   res.json({
     status: detectedGames.length > 0 ? 'success' : 'not_found',
     games: detectedGames
@@ -98,6 +103,11 @@ app.post('/api/launch-game', (req, res) => {
   if (!type || !gamePath) return res.status(400).json({ error: 'Missing parameters' });
 
   console.log(`[Grimoire] Launching ${type} from ${gamePath}...`);
+  
+  // Agregar log de lanzamiento
+  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  const logEntry = `[${new Date().toISOString()}] Lanzando juego ${type} desde ${gamePath}\n`;
+  fs.appendFileSync(logPath, logEntry, 'utf8');
   
   if (type === 'Steam') {
     exec(`start steam://rungameid/1623730`, (error) => {
@@ -137,6 +147,11 @@ app.post('/api/cheat', (req, res) => {
     };
     fs.writeFileSync(ipcPath, JSON.stringify(flattenedCheats));
     console.log('[Grimoire] Trucos aplanados y guardados en IPC:', flattenedCheats);
+    // Agregar log de confirmación
+    const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+    const logEntry = `[${new Date().toISOString()}] IPC actualizado: ${JSON.stringify(flattenedCheats)}\n`;
+    fs.appendFileSync(logPath, logEntry, 'utf8');
+    console.log('[Grimoire] Log de IPC agregado');
     res.json({ status: 'success' });
   } catch (error) {
     console.error('Error escribiendo IPC:', error);
@@ -147,9 +162,11 @@ app.post('/api/cheat', (req, res) => {
 app.get('/api/status', (req, res) => {
   exec('tasklist /FI "IMAGENAME eq Palworld-Win64-Shipping.exe"', (error, stdout) => {
     if (error) {
+      console.log('[Grimoire Backend] Error al verificar estado del juego:', error.message);
       return res.json({ isRunning: false });
     }
     const isRunning = stdout.toLowerCase().includes('palworld');
+    console.log(`[Grimoire Backend] Estado del juego: ${isRunning ? 'ejecutándose' : 'detenido'}`);
     res.json({ isRunning });
   });
 });
@@ -159,16 +176,20 @@ app.get('/api/session', (req, res) => {
   try {
     if (fs.existsSync(sessionPath)) {
       const data = fs.readFileSync(sessionPath, 'utf8');
+      console.log(`[Grimoire Backend] Sesión leída: ${data}`);
       res.json(JSON.parse(data));
     } else {
+      console.log('[Grimoire Backend] No se encontró session.json');
       res.json({ session: "Esperando partida..." });
     }
   } catch (error) {
+    console.error('[Grimoire Backend] Error leyendo session.json:', error.message);
     res.json({ session: "Esperando partida..." });
   }
 });
 
 app.get('/api/ping', (req, res) => {
+  console.log('[Grimoire Backend] Ping recibido');
   res.json({ status: 'ok' });
 });
 
@@ -177,11 +198,14 @@ app.get('/api/log', (req, res) => {
   try {
     if (fs.existsSync(logPath)) {
       const data = fs.readFileSync(logPath, 'utf8');
+      console.log(`[Grimoire Backend] Log solicitado, tamaño: ${data.length} caracteres`);
       res.json({ log: data });
     } else {
+      console.log('[Grimoire Backend] Log solicitado pero archivo no existe');
       res.json({ log: "No hay logs aún. El script Lua no se ha ejecutado." });
     }
   } catch (error) {
+    console.error('[Grimoire Backend] Error leyendo log:', error.message);
     res.json({ log: "Error leyendo log: " + error.message });
   }
 });
@@ -191,4 +215,15 @@ app.listen(PORT, () => {
   console.log(`[Grimoire Backend] Escuchando en http://localhost:${PORT}`);
   console.log(`[Grimoire Backend] Detectando rutas de juego y ejecutando auto-deploy...`);
   performDetectionAndDeploy();
+
+  // Crear archivo de log vacío si no existe
+  const logPath = path.join('f:\\Projects\\agnexus\\Grimoire', 'grimoire_log.txt');
+  if (!fs.existsSync(logPath)) {
+    fs.writeFileSync(logPath, '', 'utf8');
+    console.log(`[Grimoire Backend] Archivo de log creado en ${logPath}`);
+  }
+  // Agregar log de inicio
+  const logEntry = `[${new Date().toISOString()}] Servidor Grimoire iniciado\n`;
+  fs.appendFileSync(logPath, logEntry, 'utf8');
+  console.log('[Grimoire Backend] Log de inicio agregado');
 });
