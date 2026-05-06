@@ -1,11 +1,22 @@
 -- ============================================================
--- GRIMOIRE: Palworld Professional Trainer (v2.2.2)
--- DIAGNÓSTICO PROFUNDO: Búsqueda de Propiedades de Peso
+-- GRIMOIRE: Palworld Professional Trainer (v2.3.0)
+-- DUMP AUTOMÁTICO + BÚSQUEDA DINÁMICA DE PROPIEDADES
 -- ============================================================
 
 local JSON = require("JSON")
 local IPC_PATH = "F:\\Projects\\agnexus\\Grimoire\\ipc.json"
+local LOG_PATH = "F:\\Projects\\agnexus\\Grimoire\\grimoire_log.txt"
+local DUMP_PATH = "F:\\Projects\\agnexus\\Grimoire\\pawn_dump.txt"
 local GrimoireState = {}
+local dumpDone = false
+
+local function logToFile(text)
+    local f = io.open(LOG_PATH, "a")
+    if f then
+        f:write(os.date("%Y-%m-%d %H:%M:%S") .. " - " .. text .. "\n")
+        f:close()
+    end
+end
 
 local function updateState()
     local f = io.open(IPC_PATH, "r")
@@ -21,43 +32,241 @@ local function updateState()
     end
 end
 
--- 🛠️ INYECTOR DE FUERZA BRUTA (WeMod Style)
-local function ForceEverything(pawn)
-    if not pawn or not pawn:IsValid() then return end
+-- Función para hacer dump de todas las propiedades de un objeto
+local function dumpObjectProperties(obj, prefix, f)
+    if not obj or not obj:IsValid() then return end
     
-    pcall(function()
-        -- 1. Intentar en el CharacterParameterComponent
-        local paramComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal.PalCharacterParameterComponent"))
-        if paramComp and paramComp:IsValid() then
-            if GrimoireState.vuxWeight100k or GrimoireState.zeroWeight then
-                -- Inyectamos en todas las posibles variables de peso conocidas
-                paramComp.MaxWeight = 100000.0
-                paramComp.WeightMax = 100000.0
-                
-                -- Si hay un IndividualParameter (donde se guarda el progreso)
-                if paramComp.IndividualParameter and paramComp.IndividualParameter:IsValid() then
-                    paramComp.IndividualParameter.InventoryMaxWeight = 100000.0
-                    paramComp.IndividualParameter.MaxWeight = 100000.0
+    local objClass = obj:GetClass()
+    if not objClass or not objClass:IsValid() then return end
+    
+    local currentClass = objClass
+    while currentClass and currentClass:IsValid() do
+        local className = currentClass:GetFullName()
+        f:write(string.format("\n  [CLASE] %s\n", className))
+        
+        pcall(function()
+            for k, v in pairs(currentClass) do
+                local kStr = tostring(k)
+                if kStr:match("^[A-Z]") then
+                    local vType = type(v)
+                    local vStr = tostring(v)
+                    if #vStr > 100 then vStr = vStr:sub(1, 100) .. "..." end
+                    f:write(string.format("    [%s] %s = %s\n", vType, kStr, vStr))
                 end
             end
-            
-            -- Stamina Infinita (Inyectada directamente al componente)
-            if GrimoireState.infiniteStamina or GrimoireState.vuxFlightStamina then
-                paramComp.CurrentStamina = paramComp.MaxStamina
+        end)
+        
+        currentClass = currentClass:GetSuperClass()
+    end
+end
+
+-- Función para buscar propiedades por palabras clave
+local function searchProperties(obj, keywords, f)
+    if not obj or not obj:IsValid() then return end
+    
+    for k, v in pairs(obj) do
+        local kStr = tostring(k):lower()
+        for _, kw in ipairs(keywords) do
+            if kStr:find(kw) then
+                f:write(string.format("  >> %s = %s\n", tostring(k), tostring(v)))
+                break
+            end
+        end
+    end
+end
+
+-- Función para hacer dump completo del Pawn
+local function performDump(pawn)
+    if dumpDone then return end
+    dumpDone = true
+    
+    local f = io.open(DUMP_PATH, "w")
+    if not f then
+        logToFile("ERROR: No se pudo abrir " .. DUMP_PATH)
+        return
+    end
+    
+    f:write("=== GRIMOIRE PAWN DUMP ===\n")
+    f:write("Fecha: " .. os.date("%Y-%m-%d %H:%M:%S") .. "\n\n")
+    
+    f:write("[DUMP] Pawn: " .. tostring(pawn:GetFullName()) .. "\n")
+    f:write("[DUMP] Clase: " .. tostring(pawn:GetClass():GetFullName()) .. "\n")
+    
+    -- Dump de todas las propiedades del Pawn
+    f:write("\n=== PROPIEDADES DEL PAWN ===\n")
+    dumpObjectProperties(pawn, "", f)
+    
+    -- Buscar componentes
+    f:write("\n=== COMPONENTES DEL PAWN ===\n")
+    for k, v in pairs(pawn) do
+        if type(v) == "userdata" then
+            pcall(function()
+                if v:IsValid() then
+                    local compName = tostring(k)
+                    local compClass = v:GetClass():GetFullName()
+                    f:write(string.format("\n[COMPONENTE] %s (%s)\n", compName, compClass))
+                    
+                    f:write("  --- Propiedades de interés ---\n")
+                    searchProperties(v, {"weight", "carry", "cargo", "inventory", "max", "stamina", "health", "satiety", "fly", "speed", "jump"}, f)
+                    
+                    f:write("  --- Todas las propiedades ---\n")
+                    dumpObjectProperties(v, "", f)
+                end
+            end)
+        end
+    end
+    
+    -- Buscar PalCharacterParameterComponent directamente
+    f:write("\n=== PAL CHARACTER PARAMETER COMPONENT ===\n")
+    pcall(function()
+        local paramComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal.PalCharacterParameterComponent"))
+        if paramComp and paramComp:IsValid() then
+            f:write("Componente encontrado: " .. tostring(paramComp:GetFullName()) .. "\n")
+            dumpObjectProperties(paramComp, "", f)
+            searchProperties(paramComp, {"weight", "carry", "cargo", "inventory", "max", "stamina", "health", "satiety"}, f)
+        else
+            f:write("No se encontró PalCharacterParameterComponent\n")
+            -- Intentar con nombres alternativos
+            local altNames = {
+                "PalCharacterParameterComponent",
+                "BP_PalCharacterParameterComponent_C",
+                "PalCharacterParameterComponent_C"
+            }
+            for _, name in ipairs(altNames) do
+                local altComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal." .. name))
+                if altComp and altComp:IsValid() then
+                    f:write("Encontrado con nombre alternativo: " .. name .. "\n")
+                    dumpObjectProperties(altComp, "", f)
+                    searchProperties(altComp, {"weight", "carry", "cargo", "inventory", "max", "stamina", "health", "satiety"}, f)
+                end
             end
         end
     end)
+    
+    -- Buscar PalGameSetting
+    f:write("\n=== PAL GAME SETTING ===\n")
+    pcall(function()
+        local settings = FindAllOf("PalGameSetting")
+        if settings then
+            for _, s in ipairs(settings) do
+                if s and s:IsValid() then
+                    f:write("Encontrado PalGameSetting: " .. tostring(s:GetFullName()) .. "\n")
+                    searchProperties(s, {"weight", "inventory", "max", "stamina", "fly", "speed", "jump"}, f)
+                end
+            end
+        end
+    end)
+    
+    f:write("\n=== DUMP COMPLETADO ===\n")
+    f:close()
+    logToFile("Dump completado en " .. DUMP_PATH)
 end
 
--- BUCLE DE ALTA VELOCIDAD (500ms para que sea instantáneo)
-LoopAsync(500, function()
+-- Función para modificar propiedades dinámicamente
+local function applyCheats(pawn)
+    if not pawn or not pawn:IsValid() then return end
+    
+    pcall(function()
+        -- Buscar el componente de parámetros del personaje
+        local paramComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal.PalCharacterParameterComponent"))
+        if not paramComp or not paramComp:IsValid() then
+            -- Intentar con nombres alternativos
+            local altNames = {
+                "PalCharacterParameterComponent",
+                "BP_PalCharacterParameterComponent_C",
+                "PalCharacterParameterComponent_C"
+            }
+            for _, name in ipairs(altNames) do
+                paramComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal." .. name))
+                if paramComp and paramComp:IsValid() then break end
+            end
+        end
+        
+        if paramComp and paramComp:IsValid() then
+            -- PESO: intentar todas las propiedades posibles
+            if GrimoireState.zeroWeight or GrimoireState.vuxWeight100k then
+                local weightProps = {"MaxWeight", "WeightMax", "DefaultMaxInventoryWeight", "AddMaxInventoryWeightPerStatusPoint", "WeightMaxAddByStatusPoint", "InventoryMaxWeight"}
+                for _, prop in ipairs(weightProps) do
+                    pcall(function()
+                        paramComp[prop] = 100000.0
+                    end)
+                end
+                
+                -- También intentar en IndividualParameter si existe
+                if paramComp.IndividualParameter and paramComp.IndividualParameter:IsValid() then
+                    pcall(function()
+                        paramComp.IndividualParameter.InventoryMaxWeight = 100000.0
+                        paramComp.IndividualParameter.MaxWeight = 100000.0
+                    end)
+                end
+            end
+            
+            -- SALUD INFINITA
+            if GrimoireState.infiniteHealth then
+                pcall(function()
+                    paramComp.CurrentHealth = paramComp.MaxHealth
+                end)
+            end
+            
+            -- ESTAMINA INFINITA
+            if GrimoireState.infiniteStamina or GrimoireState.vuxFlightStamina then
+                pcall(function()
+                    paramComp.CurrentStamina = paramComp.MaxStamina
+                end)
+            end
+            
+            -- SACIEDAD INFINITA
+            if GrimoireState.infiniteSatiety then
+                pcall(function()
+                    if paramComp.CurrentSatiety then
+                        paramComp.CurrentSatiety = paramComp.MaxSatiety
+                    end
+                end)
+            end
+        end
+        
+        -- También modificar PalGameSetting para peso y vuelo
+        pcall(function()
+            local settings = FindAllOf("PalGameSetting")
+            if settings then
+                for _, s in ipairs(settings) do
+                    if s and s:IsValid() then
+                        if GrimoireState.vuxWeight100k then
+                            pcall(function()
+                                s.DefaultMaxInventoryWeight = 100000.0
+                                s.AddMaxInventoryWeightPerStatusPoint = 100000.0
+                            end)
+                        end
+                        if GrimoireState.vuxFlightStamina or GrimoireState.noFlyingStamina then
+                            pcall(function()
+                                s.FlyHorizon_SP = 0.0
+                                s.FlyHorizon_Dash_SP = 0.0
+                                s.FlyHover_SP = 0.0
+                                s.FlyVertical_SP = 0.0
+                            end)
+                        end
+                    end
+                end
+            end
+        end)
+    end)
+end
+
+-- BUCLE PRINCIPAL
+LoopAsync(1000, function()
     updateState()
     
     local pc = FindFirstOf("PlayerController")
     if pc and pc:IsValid() and pc.Pawn then
-        ForceEverything(pc.Pawn)
+        -- Hacer dump la primera vez que se encuentra el Pawn
+        performDump(pc.Pawn)
+        
+        -- Aplicar trucos
+        applyCheats(pc.Pawn)
     end
+    
     return false
 end)
 
-print("[Grimoire] Motor v2.2.2 (Hyper-Injected) ACTIVADO.")
+logToFile("Motor v2.3.0 iniciado")
+print("[Grimoire] Motor v2.3.0 (Dump Automático + Búsqueda Dinámica) ACTIVADO.")
