@@ -22,6 +22,19 @@ end
 logToFile("Motor v2.4.0 (Modo Pasivo) iniciado")
 logToFile("Script Lua cargado correctamente")
 
+-- Función para actualizar el archivo session.json
+local function updateSessionFile(sessionState)
+    local sessionPath = "F:\\Projects\\agnexus\\Grimoire\\session.json"
+    local f = io.open(sessionPath, "w")
+    if f then
+        f:write('{"session": "' .. sessionState .. '"}')
+        f:close()
+        logToFile("session.json actualizado a: " .. sessionState)
+    else
+        logToFile("ERROR: No se pudo abrir session.json para escritura")
+    end
+end
+
 -- Lee el IPC y detecta cambios
 local function updateState()
     logToFile("updateState() ejecutado")
@@ -59,6 +72,22 @@ local function updateState()
         updateSessionFile("Menu Principal")
     end
 end
+
+-- Verificar si ya hay un PlayerController y Pawn al cargar el script
+local function checkInitialState()
+    local pc = FindFirstOf("PlayerController")
+    if pc and pc:IsValid() and pc.Pawn then
+        logToFile("Jugador ya presente al cargar el script")
+        performDump(pc.Pawn)
+        applyCheats(pc.Pawn)
+        updateSessionFile("Partida en curso")
+    else
+        logToFile("No se encontró jugador al cargar el script, esperando hook de posesión")
+        updateSessionFile("Menu Principal")
+    end
+end
+
+checkInitialState()
 
 -- Función para hacer dump de todas las propiedades de un objeto
 local function dumpObjectProperties(obj, prefix, f)
