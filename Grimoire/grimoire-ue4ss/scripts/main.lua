@@ -29,6 +29,20 @@ if fallbackLog then
     fallbackLog:close()
 end
 
+-- También intentar escribir en la ruta del mod para verificar permisos
+local modLog = io.open("H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire\\grimoire_log.txt", "a")
+if modLog then
+    modLog:write(os.date("%Y-%m-%d %H:%M:%S") .. " - Script Lua cargado (mod)\n")
+    modLog:close()
+else
+    -- Si no puede escribir, intentar en F:\
+    local altLog = io.open("F:\\Projects\\agnexus\\Grimoire\\grimoire_log.txt", "a")
+    if altLog then
+        altLog:write(os.date("%Y-%m-%d %H:%M:%S") .. " - Script Lua cargado (fallback2)\n")
+        altLog:close()
+    end
+end
+
 -- Función para actualizar el archivo session.json
 local function updateSessionFile(sessionState)
     local sessionPath = "H:\\SteamLibrary\\steamapps\\common\\Palworld\\Pal\\Binaries\\Win64\\Mods\\Grimoire\\session.json"
