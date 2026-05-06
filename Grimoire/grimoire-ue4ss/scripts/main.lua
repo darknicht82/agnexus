@@ -1,6 +1,6 @@
 -- ============================================================
--- GRIMOIRE: Palworld Professional Trainer (v2.3.1)
--- LOGS A ARCHIVO + DUMP AUTOMÁTICO + BÚSQUEDA DINÁMICA
+-- GRIMOIRE: Palworld Professional Trainer (v2.4.0)
+-- MODO PASIVO: Sin bucle agresivo, solo hooks de posesión
 -- ============================================================
 
 local JSON = require("JSON")
@@ -9,6 +9,7 @@ local LOG_PATH = "F:\\Projects\\agnexus\\Grimoire\\grimoire_log.txt"
 local DUMP_PATH = "F:\\Projects\\agnexus\\Grimoire\\pawn_dump.txt"
 local GrimoireState = {}
 local dumpDone = false
+local lastIPCContent = ""
 
 local function logToFile(text)
     local f = io.open(LOG_PATH, "a")
@@ -18,15 +19,16 @@ local function logToFile(text)
     end
 end
 
--- Log de inicio
-logToFile("Motor v2.3.1 iniciado")
+logToFile("Motor v2.4.0 (Modo Pasivo) iniciado")
 
+-- Lee el IPC y detecta cambios
 local function updateState()
     local f = io.open(IPC_PATH, "r")
     if f then
         local content = f:read("*a")
         f:close()
-        if content and content ~= "" then
+        if content and content ~= "" and content ~= lastIPCContent then
+            lastIPCContent = content
             local ok, data = pcall(JSON.decode, content)
             if ok and data then
                 for k, v in pairs(data) do
@@ -37,6 +39,11 @@ local function updateState()
                         end
                     end
                     GrimoireState[k] = v
+                end
+                -- Aplicar cambios inmediatamente
+                local pc = FindFirstOf("PlayerController")
+                if pc and pc:IsValid() and pc.Pawn then
+                    applyCheats(pc.Pawn)
                 end
             end
         end
@@ -137,7 +144,6 @@ local function performDump(pawn)
             searchProperties(paramComp, {"weight", "carry", "cargo", "inventory", "max", "stamina", "health", "satiety"}, f)
         else
             f:write("No se encontró PalCharacterParameterComponent\n")
-            -- Intentar con nombres alternativos
             local altNames = {
                 "PalCharacterParameterComponent",
                 "BP_PalCharacterParameterComponent_C",
@@ -178,10 +184,8 @@ local function applyCheats(pawn)
     if not pawn or not pawn:IsValid() then return end
     
     pcall(function()
-        -- Buscar el componente de parámetros del personaje
         local paramComp = pawn:GetComponentByClass(StaticFindObject("/Script/Pal.PalCharacterParameterComponent"))
         if not paramComp or not paramComp:IsValid() then
-            -- Intentar con nombres alternativos
             local altNames = {
                 "PalCharacterParameterComponent",
                 "BP_PalCharacterParameterComponent_C",
@@ -194,7 +198,6 @@ local function applyCheats(pawn)
         end
         
         if paramComp and paramComp:IsValid() then
-            -- PESO: intentar todas las propiedades posibles
             if GrimoireState.zeroWeight or GrimoireState.vuxWeight100k then
                 local weightProps = {"MaxWeight", "WeightMax", "DefaultMaxInventoryWeight", "AddMaxInventoryWeightPerStatusPoint", "WeightMaxAddByStatusPoint", "InventoryMaxWeight"}
                 for _, prop in ipairs(weightProps) do
@@ -203,7 +206,6 @@ local function applyCheats(pawn)
                     end)
                 end
                 
-                -- También intentar en IndividualParameter si existe
                 if paramComp.IndividualParameter and paramComp.IndividualParameter:IsValid() then
                     pcall(function()
                         paramComp.IndividualParameter.InventoryMaxWeight = 100000.0
@@ -212,21 +214,18 @@ local function applyCheats(pawn)
                 end
             end
             
-            -- SALUD INFINITA
             if GrimoireState.infiniteHealth then
                 pcall(function()
                     paramComp.CurrentHealth = paramComp.MaxHealth
                 end)
             end
             
-            -- ESTAMINA INFINITA
             if GrimoireState.infiniteStamina or GrimoireState.vuxFlightStamina then
                 pcall(function()
                     paramComp.CurrentStamina = paramComp.MaxStamina
                 end)
             end
             
-            -- SACIEDAD INFINITA
             if GrimoireState.infiniteSatiety then
                 pcall(function()
                     if paramComp.CurrentSatiety then
@@ -236,7 +235,6 @@ local function applyCheats(pawn)
             end
         end
         
-        -- También modificar PalGameSetting para peso y vuelo
         pcall(function()
             local settings = FindAllOf("PalGameSetting")
             if settings then
@@ -263,25 +261,21 @@ local function applyCheats(pawn)
     end)
 end
 
--- BUCLE PRINCIPAL
-LoopAsync(1000, function()
-    updateState()
-    
-    local pc = FindFirstOf("PlayerController")
-    if pc and pc:IsValid() and pc.Pawn then
-        -- Hacer dump la primera vez que se encuentra el Pawn
+-- Hook de posesión: se ejecuta cuando el jugador aparece en el mundo
+RegisterHook("/Script/Engine.PlayerController:ServerAcknowledgePossession", function(self)
+    local pc = self:get()
+    if pc and pc.Pawn then
         performDump(pc.Pawn)
-        
-        -- Aplicar trucos
         applyCheats(pc.Pawn)
-        
-        logToFile("Ciclo ejecutado - Pawn presente")
-    else
-        logToFile("Ciclo ejecutado - Sin Pawn")
+        logToFile("Hook de posesión ejecutado")
     end
-    
+end)
+
+-- Bucle lento solo para detectar cambios en IPC (cada 10 segundos)
+LoopAsync(10000, function()
+    updateState()
     return false
 end)
 
-logToFile("Motor v2.3.1 iniciado")
-print("[Grimoire] Motor v2.3.1 (Logs a archivo) ACTIVADO.")
+logToFile("Motor v2.4.0 (Modo Pasivo) iniciado")
+print("[Grimoire] Motor v2.4.0 (Modo Pasivo) ACTIVADO.")
