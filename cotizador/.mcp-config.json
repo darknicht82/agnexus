@@ -1,0 +1,10 @@
+{
+  "name": "agnexus-cotizador",
+  "description": "Cotizador A&G — proformas JSON→HTML",
+  "command": "node",
+  "args": ["mcp/server.js"],
+  "cwd": "F:/Projects/agnexus/cotizador",
+  "env": {
+    "COTIZADOR_ROOT": "F:/Projects/agnexus/cotizador"
+  }
+}

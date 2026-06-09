@@ -1,0 +1,44 @@
+{
+  "ref": "SMOKE-DEMO-2026-001",
+  "fecha": "2026-06-01",
+  "validez": "2026-07-01",
+  "moneda": "USD",
+  "clienteNombre": "Cliente Demo",
+  "clienteEmpresa": "Empresa Ejemplo S.A.",
+  "clienteEmail": "",
+  "proyectoNombre": "Proyecto smoke test",
+  "proyectoSubtitulo": "Fixture anónimo para CI / clone limpio",
+  "proyectoDesc": "Cotización de prueba sin datos comerciales reales.",
+  "precioCore": 1000,
+  "adicionalActivo": false,
+  "adicionalNombre": "",
+  "adicionalPrecio": 0,
+  "entregablesCore": [
+    {
+      "nombre": "Entregable demo",
+      "desc": "Descripción mínima para validar el motor HTML",
+      "opcional": false
+    }
+  ],
+  "entregablesAdicional": [],
+  "noIncluye": ["Datos reales de clientes"],
+  "hitos": [
+    {
+      "nombre": "Anticipo",
+      "porcentaje": 50,
+      "condicion": "Al confirmar"
+    },
+    {
+      "nombre": "Entrega final",
+      "porcentaje": 50,
+      "condicion": "Al aprobar"
+    }
+  ],
+  "semanas": [
+    { "desc": "Semana 1: arranque" },
+    { "desc": "Semana 2: entrega demo" }
+  ],
+  "condiciones": ["Fixture solo para smoke test"],
+  "garantia": ["30 días soporte demo"],
+  "notas": ["No usar como proforma comercial"]
+}

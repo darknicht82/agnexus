@@ -1,0 +1,60 @@
+{
+  "venus-dejabu": {
+    "description": "6 proformas Venus Plasticaucho solo (canal Dejabú)",
+    "build": {
+      "command": "node",
+      "args": ["scripts/build-venus-joma-cotizaciones.js"],
+      "cwdRelative": "."
+    },
+    "refs": [
+      "VENUS-PLASTICAUCHO-2026-EC-DIAG-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-DIAG-CLIENTE",
+      "VENUS-PLASTICAUCHO-2026-EC-PARTNER-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-PARTNER-CLIENTE",
+      "VENUS-PLASTICAUCHO-2026-EC-PLUS-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-PLUS-CLIENTE"
+    ]
+  },
+  "venus-joma": {
+    "description": "12 proformas Venus Plasticaucho + Joma Ecuador (rebuild JSON + HTML)",
+    "build": {
+      "command": "node",
+      "args": ["scripts/build-venus-joma-cotizaciones.js"],
+      "cwdRelative": "."
+    },
+    "refs": [
+      "VENUS-PLASTICAUCHO-2026-EC-DIAG-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-DIAG-CLIENTE",
+      "VENUS-PLASTICAUCHO-2026-EC-PARTNER-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-PARTNER-CLIENTE",
+      "VENUS-PLASTICAUCHO-2026-EC-PLUS-PARTNER",
+      "VENUS-PLASTICAUCHO-2026-EC-PLUS-CLIENTE",
+      "JOMA-EC-2026-MVP-PARTNER",
+      "JOMA-EC-2026-MVP-CLIENTE",
+      "JOMA-EC-2026-STD-PARTNER",
+      "JOMA-EC-2026-STD-CLIENTE",
+      "JOMA-EC-2026-PREM-PARTNER",
+      "JOMA-EC-2026-PREM-CLIENTE"
+    ]
+  },
+  "galavail-hiro": {
+    "description": "EC-DUAL PARTNER + CLIENTE (A/B/C) + alias legacy EC-DUAL-{A,B,C}",
+    "build": {
+      "command": "node",
+      "args": ["scripts/build-galavail-hiro-cotizaciones.js"],
+      "cwdRelative": "."
+    },
+    "refs": [
+      "GALAVAIL-EZUS-2026-EC-DUAL-A-PARTNER",
+      "GALAVAIL-EZUS-2026-EC-DUAL-A-CLIENTE",
+      "GALAVAIL-EZUS-2026-EC-DUAL-B-PARTNER",
+      "GALAVAIL-EZUS-2026-EC-DUAL-B-CLIENTE",
+      "GALAVAIL-EZUS-2026-EC-DUAL-C-PARTNER",
+      "GALAVAIL-EZUS-2026-EC-DUAL-C-CLIENTE",
+      "GALAVAIL-EZUS-2026-EC-DUAL-A",
+      "GALAVAIL-EZUS-2026-EC-DUAL-B",
+      "GALAVAIL-EZUS-2026-EC-DUAL-C",
+      "GALAVAIL-EZUS-03062026"
+    ]
+  }
+}

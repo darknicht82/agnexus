@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador — A&G Develop</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy: #0f172a;
+      --blue: #1e3a5f;
+      --accent: #3b82f6;
+      --sky: #7dd3fc;
+      --slate: #475569;
+      --muted: #94a3b8;
+      --border: #e2e8f0;
+      --bg: #f0f2f5;
+      --white: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      color: var(--navy);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .topbar-logo { height: 36px; }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e2e8f0;
+      letter-spacing: -0.3px;
+    }
+    .topbar-actions { display: flex; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-success {
+      background: #16a34a;
+      color: var(--white);
+    }
+    .btn-success:hover { background: #15803d; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 64px);
+    }
+
+    /* ── FORM PANEL ── */
+    .form-panel {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 28px 28px 80px;
+      height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+    }
+
+    .form-section {
+      margin-bottom: 28px;
+    }
+    .form-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid #eff6ff;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--navy);
+      background: #fafafa;
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+      background: var(--white);
+    }
+    .field textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Entregables */
+    .entregables-list { display: flex; flex-direction: column; gap: 8px; }
+    .entregable-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: start;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .entregable-item .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 14px;
+      padding-top: 2px;
+      user-select: none;
+    }
+    .entregable-item input[type="text"] {
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .entregable-item input[type="text"]:focus {
+      box-shadow: none;
+      border-bottom: 1px solid var(--accent);
+    }
+    .entregable-desc {
+      font-size: 11px;
+      color: var(--slate);
+      border: none !important;
+      background: transparent !important;
+      padding: 2px 0 !important;
+      resize: none;
+      min-height: 36px;
+    }
+    .entregable-desc:focus { box-shadow: none !important; }
+    .entregable-fields { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .entregable-badges { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-top: 3px; }
+    .badge-optional {
+      font-size: 9px; font-weight: 600;
+      padding: 1px 6px; border-radius: 20px;
+      background: #dbeafe; color: #1d4ed8;
+      text-transform: uppercase; letter-spacing: .5px;
+      cursor: pointer; border: none; font-family: inherit;
+    }
+    .badge-optional.active { background: #1d4ed8; color: white; }
+    .btn-remove-item {
+      background: none; border: none;
+      color: #cbd5e1; cursor: pointer;
+      font-size: 16px; padding: 0 2px;
+      line-height: 1;
+    }
+    .btn-remove-item:hover { color: #ef4444; }
+    .btn-add-item {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 7px;
+      padding: 8px;
+      width: 100%;
+      font-size: 12px;
+      color: var(--slate);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .15s;
+      margin-top: 6px;
+    }
+    .btn-add-item:hover { background: #eff6ff; border-color: var(--accent); color: var(--accent); }
+
+    /* Hitos de pago */
+    .hito-item {
+      display: grid;
+      grid-template-columns: 1fr 80px 90px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .hito-item input { font-size: 12px; }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 12px; color: var(--slate); font-weight: 500; }
+    .toggle {
+      position: relative; display: inline-block;
+      width: 36px; height: 20px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #cbd5e1; border-radius: 20px;
+      transition: .2s;
+    }
+    .toggle-slider:before {
+      position: absolute; content: "";
+      height: 14px; width: 14px;
+      left: 3px; bottom: 3px;
+      background: white; border-radius: 50%;
+      transition: .2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+    /* ── PREVIEW PANEL ── */
+    .preview-panel {
+      overflow-y: auto;
+      padding: 32px;
+      height: calc(100vh - 64px);
+    }
+
+    /* ── PROFORMA (preview) ── */
+    .proforma {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+    }
+
+    .pf-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: var(--white);
+      padding: 36px 48px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pf-header::after {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+    .pf-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .pf-logo-img { height: 44px; filter: brightness(0) invert(1); opacity: .92; }
+    .pf-ref-badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 10px 18px;
+      text-align: right;
+    }
+    .pf-ref-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+    .pf-ref-num { font-size: 13px; font-weight: 600; color: #e2e8f0; letter-spacing: .5px; }
+    .pf-title { font-size: 28px; font-weight: 700; color: var(--white); letter-spacing: -1px; margin-bottom: 4px; }
+    .pf-subtitle { font-size: 13px; color: var(--sky); }
+
+    .pf-parties {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .pf-party { background: #f8fafc; padding: 22px 32px; }
+    .pf-party:first-child { border-right: 1px solid var(--border); }
+    .pf-party-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 8px; }
+    .pf-party-name { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+    .pf-party-company { font-size: 12px; color: var(--slate); margin-bottom: 6px; }
+    .pf-party-contact { font-size: 11px; color: #64748b; line-height: 1.8; }
+    .pf-party-contact a { color: var(--accent); text-decoration: none; }
+
+    .pf-meta {
+      display: flex; background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    .pf-meta-item {
+      flex: 1; padding: 13px 20px;
+      border-right: 1px solid #1e293b;
+      text-align: center;
+    }
+    .pf-meta-item:last-child { border-right: none; }
+    .pf-meta-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1.2px; color: #ffffff; margin-bottom: 3px; }
+    .pf-meta-value { font-size: 12px; font-weight: 600; color: #e2e8f0; }
+    .pf-meta-value.valid { color: #34d399; }
+
+    .pf-body { padding: 36px 48px; }
+    .pf-section { margin-bottom: 32px; }
+    .pf-section-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--accent); margin-bottom: 12px;
+      padding-bottom: 7px; border-bottom: 2px solid #eff6ff;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pf-section-title::before {
+      content: ''; display: inline-block;
+      width: 3px; height: 14px;
+      background: var(--accent); border-radius: 2px;
+    }
+    p.pf-desc { font-size: 13px; color: #334155; line-height: 1.7; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th {
+      background: #0f172a; color: #94a3b8;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .8px;
+      padding: 10px 14px; text-align: left;
+    }
+    thead th:first-child { border-radius: 6px 0 0 0; }
+    thead th:last-child { border-radius: 0 6px 0 0; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 10px 14px; color: #334155; vertical-align: top; line-height: 1.5; }
+    tbody td:first-child { font-weight: 500; color: #0f172a; width: 32px; text-align: center; }
+    .tag-opt {
+      display: inline-block; font-size: 9px; padding: 1px 6px;
+      border-radius: 20px; background: #dbeafe; color: #1d4ed8;
+      font-weight: 600; margin-left: 6px; vertical-align: middle;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+
+    .pf-warning {
+      background: #fffbeb; border: 1px solid #fde68a;
+      border-left: 4px solid #f59e0b; border-radius: 8px;
+      padding: 14px 18px; margin-bottom: 16px;
+    }
+    .pf-warning-title { font-size: 11px; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 5px; }
+    .pf-warning p { font-size: 12px; color: #78350f; line-height: 1.6; }
+    .pf-warning ul { margin: 5px 0 0 14px; color: #78350f; font-size: 12px; line-height: 1.8; }
+
+    .pf-no-incluye { margin-top: 14px; }
+    .pf-no-incluye-title { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+    .pf-no-incluye ul { margin: 0 0 0 14px; color: var(--slate); font-size: 12px; line-height: 1.8; }
+
+    .pf-price-box {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      border-radius: 12px; padding: 24px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .pf-price-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+    .pf-price-concept { font-size: 13px; font-weight: 500; color: #e2e8f0; }
+    .pf-price-amount { text-align: right; }
+    .pf-amount { font-size: 36px; font-weight: 800; color: var(--white); letter-spacing: -2px; line-height: 1; }
+    .pf-currency { font-size: 13px; font-weight: 400; color: var(--sky); margin-right: 3px; vertical-align: super; }
+
+    .pf-payment-table tbody td:nth-child(3) { color: #16a34a; font-weight: 600; }
+    .pf-payment-table tbody td:first-child { font-weight: 500; color: #334155; width: auto; text-align: left; }
+    .pf-payment-subheader td {
+      background: #f0f9ff !important;
+      font-weight: 600 !important; color: #1e3a5f !important;
+      font-size: 11px !important; padding: 5px 12px !important;
+    }
+
+    .pf-timeline {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    }
+    .pf-timeline-item {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; position: relative;
+    }
+    .pf-week { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); margin-bottom: 5px; }
+    .pf-week-desc { font-size: 11px; color: var(--slate); line-height: 1.5; }
+    .pf-timeline-item::before {
+      content: attr(data-week);
+      position: absolute; top: -1px; right: 10px;
+      font-size: 26px; font-weight: 800; color: #f1f5f9; line-height: 1; z-index: 0;
+    }
+
+    .pf-guarantee {
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-left: 4px solid #22c55e; border-radius: 8px; padding: 14px 18px;
+    }
+    .pf-guarantee p { font-size: 12px; color: #166534; line-height: 1.7; }
+    .pf-guarantee ul { margin: 5px 0 0 14px; color: #166534; font-size: 12px; line-height: 1.8; }
+
+    .pf-notes { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+    .pf-notes ul { margin: 0 0 0 14px; color: var(--slate); font-size: 12px; line-height: 1.8; }
+
+    .pf-footer {
+      background: #f8fafc; border-top: 1px solid var(--border);
+      padding: 22px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pf-footer-note { font-size: 11px; color: #94a3b8; font-style: italic; max-width: 460px; line-height: 1.5; }
+    .pf-sig { text-align: right; }
+    .pf-sig-name { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .pf-sig-title { font-size: 11px; color: #64748b; margin-bottom: 3px; }
+    .pf-sig-contact { font-size: 11px; color: var(--accent); line-height: 1.8; }
+
+    .pf-adicional-header {
+      margin-top: 18px;
+    }
+    .pf-adicional-label {
+      font-size: 12px; font-weight: 700;
+      color: #1e3a5f; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    @media print {
+      body { background: white; }
+      .pf-header, .pf-meta, .pf-price-box, thead th {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <img src="imgs/logohorizontalblancoAGDEVELOP.png" alt="A&G Develop" class="topbar-logo">
+  <span class="topbar-title">Cotizador de Servicios</span>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="exportJSON()">⬇ Exportar JSON</button>
+    <button class="btn btn-ghost" onclick="importJSON()">⬆ Importar JSON</button>
+    <button class="btn btn-success" onclick="window.print()">🖨 Imprimir / PDF</button>
+    <button class="btn btn-primary" onclick="saveHTML()">💾 Guardar HTML</button>
+    <input type="file" id="json-import-input" accept=".json" style="display:none" onchange="handleJSONImport(event)">
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- ═══════════════ FORM PANEL ═══════════════ -->
+  <div class="form-panel">
+
+    <!-- Identificación -->
+    <div class="form-section">
+      <div class="form-section-title">Identificación</div>
+      <div class="field-row">
+        <div class="field">
+          <label>N° Referencia</label>
+          <input type="text" id="f-ref" value="PROJ-2026-001" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Fecha de emisión</label>
+          <input type="date" id="f-fecha" oninput="render()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Válida hasta</label>
+          <input type="date" id="f-validez" oninput="render()">
+        </div>
+        <div class="field">
+          <label>Moneda</label>
+          <select id="f-moneda" oninput="render()">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cliente -->
+    <div class="form-section">
+      <div class="form-section-title">Cliente</div>
+      <div class="field">
+        <label>Nombre completo</label>
+        <input type="text" id="f-cliente-nombre" placeholder="Hiroyoshi Tanaka" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Empresa</label>
+        <input type="text" id="f-cliente-empresa" placeholder="Ingenio Web Total" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="f-cliente-email" placeholder="cliente@empresa.com" oninput="render()">
+      </div>
+    </div>
+
+    <!-- Proyecto -->
+    <div class="form-section">
+      <div class="form-section-title">Proyecto</div>
+      <div class="field">
+        <label>Nombre del proyecto</label>
+        <input type="text" id="f-proyecto-nombre" placeholder="HIS Bridge Plugin" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Subtítulo / descripción corta</label>
+        <input type="text" id="f-proyecto-subtitulo" placeholder="Integración WordPress + HIS" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Descripción del proyecto</label>
+        <textarea id="f-proyecto-desc" oninput="render()" placeholder="Descripción general del alcance..."></textarea>
+      </div>
+    </div>
+
+    <!-- Entregables Core -->
+    <div class="form-section">
+      <div class="form-section-title">Entregables Core</div>
+      <div class="entregables-list" id="entregables-core"></div>
+      <button class="btn-add-item" onclick="addEntregable('core')">+ Agregar entregable</button>
+    </div>
+
+    <!-- Módulo adicional -->
+    <div class="form-section">
+      <div class="form-section-title">
+        Módulo adicional opcional
+        <label class="toggle" style="margin-left:auto">
+          <input type="checkbox" id="toggle-adicional" onchange="render()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="field">
+        <label>Nombre del módulo</label>
+        <input type="text" id="f-adicional-nombre" placeholder="Módulo IA" oninput="render()">
+      </div>
+      <div class="field">
+        <label>Precio adicional</label>
+        <input type="number" id="f-adicional-precio" value="0" oninput="render()">
+      </div>
+      <div class="entregables-list" id="entregables-adicional"></div>
+      <button class="btn-add-item" onclick="addEntregable('adicional')">+ Agregar entregable</button>
+    </div>
+
+    <!-- No incluye -->
+    <div class="form-section">
+      <div class="form-section-title">No incluye</div>
+      <div id="no-incluye-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <button class="btn-add-item" onclick="addNoIncluye()">+ Agregar exclusión</button>
+    </div>
+
+    <!-- Modelo de negocio -->
+    <div class="form-section">
+      <div class="form-section-title">Modelo de negocio</div>
+      <div class="field">
+        <select id="f-modelo-negocio" onchange="render()" style="width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:7px;font-size:12px;background:#fafafa;">
+          <option value="licencia">Licencia de uso (3 planes: $1,200 / $1,490 / $1,650)</option>
+          <option value="propiedad">Propiedad total del código ($1,950)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Precios -->
+    <div class="form-section">
+      <div class="form-section-title">Precio base (core)</div>
+      <div class="field">
+        <input type="number" id="f-precio-core" placeholder="1650" oninput="render()">
+      </div>
+    </div>
+
+    <!-- Hitos de pago -->
+    <div class="form-section">
+      <div class="form-section-title">Hitos de pago</div>
+      <div id="hitos-list"></div>
+      <button class="btn-add-item" onclick="addHito()">+ Agregar hito</button>
+    </div>
+
+    <!-- Plazo -->
+    <div class="form-section">
+      <div class="form-section-title">Plazo (semanas)</div>
+      <div id="semanas-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="btn-add-item" onclick="addSemana()">+ Agregar semana</button>
+    </div>
+
+    <!-- Condición de inicio -->
+    <div class="form-section">
+      <div class="form-section-title">Condición de inicio</div>
+      <div id="condiciones-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <button class="btn-add-item" onclick="addCondicion()">+ Agregar condición</button>
+    </div>
+
+    <!-- Garantía -->
+    <div class="form-section">
+      <div class="form-section-title">Garantía</div>
+      <div id="garantia-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <button class="btn-add-item" onclick="addGarantia()">+ Agregar punto</button>
+    </div>
+
+    <!-- Notas -->
+    <div class="form-section">
+      <div class="form-section-title">Notas finales</div>
+      <div id="notas-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <button class="btn-add-item" onclick="addNota()">+ Agregar nota</button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ PREVIEW PANEL ═══════════════ -->
+  <div class="preview-panel">
+    <div id="proforma-preview"></div>
+  </div>
+
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+const state = {
+  ref: 'PROJ-2026-001',
+  fecha: '',
+  validez: '',
+  moneda: 'USD',
+  clienteNombre: '',
+  clienteEmpresa: '',
+  clienteEmail: '',
+  proyectoNombre: '',
+  proyectoSubtitulo: '',
+  proyectoDesc: '',
+  modeloNegocio: 'propiedad',
+  precioCore: 1650,
+  adicionalActivo: false,
+  adicionalNombre: 'Módulo IA',
+  adicionalPrecio: 300,
+  entregablesCore: [],
+  entregablesAdicional: [],
+  noIncluye: [],
+  hitos: [],
+  semanas: [],
+  condiciones: [],
+  garantia: [],
+  notas: [],
+};
+
+// ──────────────────────────────────────────────
+// DEFAULTS
+// ──────────────────────────────────────────────
+function loadDefaults() {
+  // Fechas
+  const hoy = new Date();
+  const valid = new Date(hoy); valid.setDate(valid.getDate() + 14);
+  document.getElementById('f-fecha').value = hoy.toISOString().split('T')[0];
+  document.getElementById('f-validez').value = valid.toISOString().split('T')[0];
+
+  state.entregablesCore = [
+    { nombre: 'Plugin WordPress', desc: 'Archivo .zip instalable vía WordPress Admin', opcional: false },
+    { nombre: 'Conexión API', desc: 'Integración con la API del sistema del cliente — modo solo-lectura', opcional: false },
+    { nombre: 'Caché de datos', desc: 'Tabla MySQL propia para almacenamiento intermedio', opcional: false },
+    { nombre: 'Sincronización automática', desc: 'Cron job configurable que actualiza los datos automáticamente', opcional: false },
+    { nombre: 'Panel de administración', desc: 'Página en WordPress Admin con controles de sync y logs', opcional: false },
+    { nombre: 'Manual de uso', desc: 'Instrucciones de instalación, configuración y operación', opcional: false },
+  ];
+
+  state.entregablesAdicional = [
+    { nombre: 'Entregable opcional 1', desc: 'Descripción del entregable adicional', opcional: true },
+  ];
+
+  state.noIncluye = [
+    'Diseño de templates o páginas WordPress',
+    'Migración de datos históricos',
+    'Hosting o infraestructura de servidor',
+    'Chatbot, asistente conversacional o agendamiento de citas',
+    'Integración con sistemas externos no especificados',
+  ];
+
+  state.hitos = [
+    { nombre: 'Anticipo para inicio', porcentaje: 40, condicion: 'Al confirmar el proyecto' },
+    { nombre: 'Primer entregable funcional', porcentaje: 30, condicion: 'Primera entrega con datos reales' },
+    { nombre: 'Entrega final aprobada', porcentaje: 30, condicion: 'Proyecto funcionando en sitio del cliente' },
+  ];
+
+  state.semanas = [
+    { desc: 'Conexión API + caché de datos' },
+    { desc: 'Mapeo de datos + escritura en estructura destino' },
+    { desc: 'Panel admin + automatización' },
+    { desc: 'QA, ajustes finales y entrega' },
+  ];
+
+  state.condiciones = [
+    'URL base y documentación de la API del sistema',
+    'Credenciales de acceso de solo lectura',
+    'Confirmación de accesibilidad del sistema (internet vs red interna)',
+    'Confirmación escrita del responsable técnico autorizando acceso externo',
+  ];
+
+  state.garantia = [
+    'Garantía de funcionamiento: 6 meses',
+    '30 días de soporte post-entrega para bugs dentro del alcance definido',
+    'Correcciones sin costo adicional durante el período de garantía',
+    'Soporte extendido, actualizaciones o nuevas funcionalidades se cotizan por separado',
+    'Ajustes por cambios en la API del sistema se cotizan por separado',
+  ];
+
+  state.notas = [
+    'Con el pago total, el cliente adquiere la propiedad completa del plugin desarrollado específicamente para su institución — incluyendo código fuente, derechos de uso, modificación y redistribución ilimitados. El desarrollador conserva derechos sobre el framework base, arquitectura y componentes reutilizables, permitiendo su uso en proyectos futuros para otros clientes sin restricción ni exclusividad. Ambas partes pueden desarrollar y comercializar libremente sus respectivas versiones sin competencia desleal.',
+  ];
+
+  renderLists();
+  syncFormInputs();
+  render();
+}
+
+// ──────────────────────────────────────────────
+// SYNC form inputs → state
+// ──────────────────────────────────────────────
+function syncFormInputs() {
+  document.getElementById('f-ref').value = state.ref;
+  document.getElementById('f-fecha').value = state.fecha || document.getElementById('f-fecha').value;
+  document.getElementById('f-validez').value = state.validez || document.getElementById('f-validez').value;
+  document.getElementById('f-moneda').value = state.moneda;
+  document.getElementById('f-cliente-nombre').value = state.clienteNombre;
+  document.getElementById('f-cliente-empresa').value = state.clienteEmpresa;
+  document.getElementById('f-cliente-email').value = state.clienteEmail;
+  document.getElementById('f-proyecto-nombre').value = state.proyectoNombre;
+  document.getElementById('f-proyecto-subtitulo').value = state.proyectoSubtitulo;
+  document.getElementById('f-proyecto-desc').value = state.proyectoDesc;
+  document.getElementById('f-precio-core').value = state.precioCore;
+  document.getElementById('f-modelo-negocio').value = state.modeloNegocio;
+  document.getElementById('toggle-adicional').checked = state.adicionalActivo;
+  document.getElementById('f-adicional-nombre').value = state.adicionalNombre;
+  document.getElementById('f-adicional-precio').value = state.adicionalPrecio;
+}
+
+function readFormInputs() {
+  state.ref = document.getElementById('f-ref').value;
+  state.fecha = document.getElementById('f-fecha').value;
+  state.validez = document.getElementById('f-validez').value;
+  state.moneda = document.getElementById('f-moneda').value;
+  state.clienteNombre = document.getElementById('f-cliente-nombre').value;
+  state.clienteEmpresa = document.getElementById('f-cliente-empresa').value;
+  state.clienteEmail = document.getElementById('f-cliente-email').value;
+  state.proyectoNombre = document.getElementById('f-proyecto-nombre').value;
+  state.proyectoSubtitulo = document.getElementById('f-proyecto-subtitulo').value;
+  state.proyectoDesc = document.getElementById('f-proyecto-desc').value;
+  state.precioCore = parseFloat(document.getElementById('f-precio-core').value) || 0;
+  state.modeloNegocio = document.getElementById('f-modelo-negocio').value;
+  state.adicionalActivo = document.getElementById('toggle-adicional').checked;
+  state.adicionalNombre = document.getElementById('f-adicional-nombre').value;
+  state.adicionalPrecio = parseFloat(document.getElementById('f-adicional-precio').value) || 0;
+}
+
+// ──────────────────────────────────────────────
+// LIST RENDERERS (form side)
+// ──────────────────────────────────────────────
+function renderLists() {
+  renderEntregablesList('entregables-core', state.entregablesCore, 'core');
+  renderEntregablesList('entregables-adicional', state.entregablesAdicional, 'adicional');
+  renderSimpleList('no-incluye-list', state.noIncluye, 'noIncluye');
+  renderHitosList();
+  renderSemanasList();
+  renderSimpleList('condiciones-list', state.condiciones, 'condiciones');
+  renderSimpleList('garantia-list', state.garantia, 'garantia');
+  renderSimpleList('notas-list', state.notas, 'notas');
+}
+
+function renderEntregablesList(containerId, arr, tipo) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = arr.map((item, i) => `
+    <div class="entregable-item">
+      <span class="drag-handle">⠿</span>
+      <div class="entregable-fields">
+        <input type="text" value="${esc(item.nombre)}" placeholder="Nombre del entregable"
+          oninput="state.entregables${cap(tipo)}[${i}].nombre=this.value;render()">
+        <textarea class="entregable-desc" placeholder="Descripción breve"
+          oninput="state.entregables${cap(tipo)}[${i}].desc=this.value;render()">${esc(item.desc)}</textarea>
+        <div class="entregable-badges">
+          <button class="badge-optional ${item.opcional ? 'active' : ''}"
+            onclick="state.entregables${cap(tipo)}[${i}].opcional=!state.entregables${cap(tipo)}[${i}].opcional;renderLists();render()">
+            ${item.opcional ? '● opcional' : '○ marcar opcional'}
+          </button>
+        </div>
+      </div>
+      <button class="btn-remove-item" onclick="state.entregables${cap(tipo)}.splice(${i},1);renderLists();render()">×</button>
+    </div>
+  `).join('');
+}
+
+function renderSimpleList(containerId, arr, stateKey) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = arr.map((item, i) => `
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="text" value="${esc(item)}" style="flex:1;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:12px;font-family:inherit;outline:none;"
+        oninput="state.${stateKey}[${i}]=this.value;render()">
+      <button class="btn-remove-item" onclick="state.${stateKey}.splice(${i},1);renderLists();render()">×</button>
+    </div>
+  `).join('');
+}
+
+function renderHitosList() {
+  const el = document.getElementById('hitos-list');
+  el.innerHTML = state.hitos.map((h, i) => `
+    <div class="hito-item">
+      <input type="text" value="${esc(h.nombre)}" placeholder="Nombre del hito"
+        oninput="state.hitos[${i}].nombre=this.value;render()">
+      <input type="number" value="${h.porcentaje}" placeholder="%"
+        oninput="state.hitos[${i}].porcentaje=parseFloat(this.value)||0;render()">
+      <button class="btn-remove-item" onclick="state.hitos.splice(${i},1);renderHitosList();render()">×</button>
+    </div>
+    <div style="margin:-4px 0 8px;">
+      <input type="text" value="${esc(h.condicion)}" placeholder="Condición de pago"
+        style="width:100%;padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;font-family:inherit;outline:none;color:#475569;"
+        oninput="state.hitos[${i}].condicion=this.value;render()">
+    </div>
+  `).join('');
+}
+
+function renderSemanasList() {
+  const el = document.getElementById('semanas-list');
+  el.innerHTML = state.semanas.map((s, i) => `
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span style="font-size:11px;font-weight:600;color:#94a3b8;min-width:60px;">S${i+1}</span>
+      <input type="text" value="${esc(s.desc)}" style="flex:1;padding:7px 10px;border:1px solid #e2e8f0;border-radius:7px;font-size:12px;font-family:inherit;outline:none;"
+        oninput="state.semanas[${i}].desc=this.value;render()">
+      <button class="btn-remove-item" onclick="state.semanas.splice(${i},1);renderSemanasList();render()">×</button>
+    </div>
+  `).join('');
+}
+
+// ──────────────────────────────────────────────
+// ADD helpers
+// ──────────────────────────────────────────────
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function addEntregable(tipo) {
+  state[`entregables${cap(tipo)}`].push({ nombre: 'Nuevo entregable', desc: '', opcional: false });
+  renderEntregablesList(`entregables-${tipo}`, state[`entregables${cap(tipo)}`], tipo);
+  render();
+}
+function addNoIncluye() { state.noIncluye.push(''); renderSimpleList('no-incluye-list', state.noIncluye, 'noIncluye'); render(); }
+function addHito() { state.hitos.push({ nombre: 'Nuevo hito', porcentaje: 0, condicion: '' }); renderHitosList(); render(); }
+function addSemana() { state.semanas.push({ desc: '' }); renderSemanasList(); render(); }
+function addCondicion() { state.condiciones.push(''); renderSimpleList('condiciones-list', state.condiciones, 'condiciones'); render(); }
+function addGarantia() { state.garantia.push(''); renderSimpleList('garantia-list', state.garantia, 'garantia'); render(); }
+function addNota() { state.notas.push(''); renderSimpleList('notas-list', state.notas, 'notas'); render(); }
+
+// ──────────────────────────────────────────────
+// UTILS
+// ──────────────────────────────────────────────
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtFecha(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function fmtMonto(n, moneda) {
+  return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+// ──────────────────────────────────────────────
+// MAIN RENDER
+// ──────────────────────────────────────────────
+function render() {
+  readFormInputs();
+
+  const s = state;
+  const precioTotal = s.precioCore + (s.adicionalActivo ? s.adicionalPrecio : 0);
+  const precioTotalConAdicional = s.precioCore + s.adicionalPrecio;
+
+  // Entregables core HTML
+  const coreRows = s.entregablesCore.map((e, i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${esc(e.nombre)}</strong>${e.opcional ? '<span class="tag-opt">opcional</span>' : ''}</td>
+      <td>${esc(e.desc)}</td>
+    </tr>
+  `).join('');
+
+  // Entregables adicional HTML
+  const adicionalRows = s.entregablesAdicional.map((e, i) => `
+    <tr>
+      <td>A${i+1}</td>
+      <td><strong>${esc(e.nombre)}</strong></td>
+      <td>${esc(e.desc)}</td>
+    </tr>
+  `).join('');
+
+  // No incluye
+  const noIncluyeHTML = s.noIncluye.filter(x=>x.trim()).map(x => `<li>${esc(x)}</li>`).join('');
+
+  // Condiciones
+  const condicionesHTML = s.condiciones.filter(x=>x.trim()).map(x => `<li>${esc(x)}</li>`).join('');
+
+  // Garantía
+  const garantiaHTML = s.garantia.filter(x=>x.trim()).map(x => `<li>${esc(x)}</li>`).join('');
+
+  // Notas
+  const notasHTML = s.notas.filter(x=>x.trim()).map(x => `<li>${esc(x)}</li>`).join('');
+
+  // Hitos de pago
+  function hitoRows(precio) {
+    return s.hitos.map(h => {
+      const monto = precio * h.porcentaje / 100;
+      return `<tr>
+        <td>${esc(h.nombre)}</td>
+        <td style="text-align:center;">${h.porcentaje}%</td>
+        <td style="text-align:right;">$${fmtMonto(monto, s.moneda)} ${s.moneda}</td>
+        <td>${esc(h.condicion)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Semanas
+  const semanasHTML = s.semanas.map((sw, i) => `
+    <div class="pf-timeline-item" data-week="${i+1}">
+      <div class="pf-week">Semana ${i+1}</div>
+      <div class="pf-week-desc">${esc(sw.desc)}</div>
+    </div>
+  `).join('');
+
+  // Precio boxes
+  const precioBoxes = s.adicionalActivo ? `
+    <div class="pf-price-box">
+      <div>
+        <div class="pf-price-label">Core — entregables 1–${s.entregablesCore.length}</div>
+        <div class="pf-price-concept">${esc(s.proyectoNombre)}</div>
+      </div>
+      <div class="pf-price-amount">
+        <span class="pf-currency">${s.moneda}</span>
+        <span class="pf-amount">${fmtMonto(s.precioCore)}</span>
+      </div>
+    </div>
+    <div class="pf-price-box" style="margin-top:10px;background:linear-gradient(135deg,#1e293b,#334155);">
+      <div>
+        <div class="pf-price-label">${esc(s.adicionalNombre)} — adicional opcional</div>
+        <div class="pf-price-concept">Módulos A1–A${s.entregablesAdicional.length}</div>
+      </div>
+      <div class="pf-price-amount">
+        <span class="pf-currency">${s.moneda}</span>
+        <span class="pf-amount">${fmtMonto(s.adicionalPrecio)}</span>
+      </div>
+    </div>
+  ` : `
+    <div class="pf-price-box">
+      <div>
+        <div class="pf-price-label">Servicio completo</div>
+        <div class="pf-price-concept">${esc(s.proyectoNombre)}</div>
+      </div>
+      <div class="pf-price-amount">
+        <span class="pf-currency">${s.moneda}</span>
+        <span class="pf-amount">${fmtMonto(s.precioCore)}</span>
+      </div>
+    </div>
+  `;
+
+  // Hitos section
+  const hitoSection = s.adicionalActivo ? `
+    <table class="pf-payment-table" style="margin-top:16px;">
+      <thead><tr>
+        <th>Hito de pago</th>
+        <th style="text-align:center;">%</th>
+        <th style="text-align:right;">Monto</th>
+        <th>Condición</th>
+      </tr></thead>
+      <tbody>
+        <tr class="pf-payment-subheader"><td colspan="4">Sin ${esc(s.adicionalNombre)} — ${s.moneda} ${fmtMonto(s.precioCore)}</td></tr>
+        ${hitoRows(s.precioCore)}
+        <tr class="pf-payment-subheader"><td colspan="4">Con ${esc(s.adicionalNombre)} — ${s.moneda} ${fmtMonto(precioTotalConAdicional)}</td></tr>
+        ${hitoRows(precioTotalConAdicional)}
+      </tbody>
+    </table>
+  ` : `
+    <table class="pf-payment-table" style="margin-top:16px;">
+      <thead><tr>
+        <th>Hito de pago</th>
+        <th style="text-align:center;">%</th>
+        <th style="text-align:right;">Monto</th>
+        <th>Condición</th>
+      </tr></thead>
+      <tbody>${hitoRows(s.precioCore)}</tbody>
+    </table>
+  `;
+
+  // Adicional section
+  const adicionalSection = s.adicionalActivo ? `
+    <div class="pf-adicional-header">
+      <div class="pf-adicional-label">
+        ${esc(s.adicionalNombre)} — Adicional opcional
+        <span class="tag-opt">+${s.moneda} ${fmtMonto(s.adicionalPrecio)}</span>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Entregable</th><th>Descripción</th></tr></thead>
+        <tbody>${adicionalRows}</tbody>
+      </table>
+    </div>
+  ` : '';
+
+  const html = `
+  <div class="proforma" id="proforma-content">
+
+    <!-- HEADER -->
+    <div class="pf-header">
+      <div class="pf-header-top">
+        <img src="imgs/logosag.png" alt="Christian Aguirre" class="pf-logo-img">
+        <div class="pf-ref-badge">
+          <div class="pf-ref-label">N° Referencia</div>
+          <div class="pf-ref-num">${esc(s.ref)}</div>
+        </div>
+      </div>
+      <div class="pf-title">Proforma de Servicios</div>
+      <div class="pf-subtitle">${esc(s.proyectoNombre)}${s.proyectoSubtitulo ? ' — ' + esc(s.proyectoSubtitulo) : ''}</div>
+    </div>
+
+    <!-- PARTIES -->
+    <div class="pf-parties">
+      <div class="pf-party">
+        <div class="pf-party-label">Proveedor</div>
+        <div class="pf-party-name">Christian Aguirre</div>
+        <div class="pf-party-company">A&amp;G Develop — Web Developer &amp; Webmaster</div>
+        <div class="pf-party-contact">
+          📧 <a href="mailto:christian.david.aguire@gmail.com">christian.david.aguire@gmail.com</a><br>
+          📱 0984761825
+        </div>
+      </div>
+      <div class="pf-party">
+        <div class="pf-party-label">Cliente</div>
+        <div class="pf-party-name">${esc(s.clienteNombre) || '—'}</div>
+        <div class="pf-party-company">${esc(s.clienteEmpresa)}</div>
+        ${s.clienteEmail ? `<div class="pf-party-contact">📧 <a href="mailto:${esc(s.clienteEmail)}">${esc(s.clienteEmail)}</a></div>` : ''}
+      </div>
+    </div>
+
+    <!-- META ROW -->
+    <div class="pf-meta">
+      <div class="pf-meta-item">
+        <div class="pf-meta-label">Fecha de emisión</div>
+        <div class="pf-meta-value">${fmtFecha(s.fecha)}</div>
+      </div>
+      <div class="pf-meta-item">
+        <div class="pf-meta-label">Válida hasta</div>
+        <div class="pf-meta-value valid">${fmtFecha(s.validez)}</div>
+      </div>
+      <div class="pf-meta-item">
+        <div class="pf-meta-label">Plazo de entrega</div>
+        <div class="pf-meta-value">${s.semanas.length} semanas</div>
+      </div>
+      <div class="pf-meta-item">
+        <div class="pf-meta-label">Moneda</div>
+        <div class="pf-meta-value">${s.moneda}</div>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="pf-body">
+
+      ${s.proyectoDesc ? `
+      <div class="pf-section">
+        <div class="pf-section-title">Descripción del Proyecto</div>
+        <p class="pf-desc">${esc(s.proyectoDesc)}</p>
+      </div>` : ''}
+
+      <!-- ENTREGABLES -->
+      <div class="pf-section">
+        <div class="pf-section-title">Alcance y Entregables</div>
+        <table>
+          <thead><tr><th>#</th><th>Entregable</th><th>Descripción</th></tr></thead>
+          <tbody>${coreRows}</tbody>
+        </table>
+        ${adicionalSection}
+
+        ${noIncluyeHTML ? `
+        <div class="pf-no-incluye" style="margin-top:16px;">
+          <div class="pf-no-incluye-title">No incluye</div>
+          <ul>${noIncluyeHTML}</ul>
+        </div>` : ''}
+      </div>
+
+      <!-- CONDICIÓN DE INICIO -->
+      ${condicionesHTML ? `
+      <div class="pf-section">
+        <div class="pf-section-title">Condición de Inicio</div>
+        <div class="pf-warning">
+          <div class="pf-warning-title">⚠ Requisito previo obligatorio</div>
+          <p>Para iniciar el desarrollo y respetar el plazo acordado, se requiere:</p>
+          <ul>${condicionesHTML}</ul>
+          <p style="margin-top:8px;">Sin estos datos, el plazo se desplaza según el tiempo de espera.</p>
+        </div>
+      </div>` : ''}
+
+      <!-- INVERSIÓN -->
+      <div class="pf-section">
+        <div class="pf-section-title">Inversión</div>
+        ${precioBoxes}
+        ${hitoSection}
+      </div>
+
+      <!-- PLAZO -->
+      ${semanasHTML ? `
+      <div class="pf-section">
+        <div class="pf-section-title">Plazo — ${s.semanas.length} Semanas desde recepción de credenciales</div>
+        <div class="pf-timeline">${semanasHTML}</div>
+      </div>` : ''}
+
+      <!-- LICENCIA -->
+      <div class="pf-section">
+        <div class="pf-section-title">Licencia y Modelo de Negocio</div>
+        <div class="pf-license" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px 20px;margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:600;color:#0f172a;margin-bottom:6px;">
+            ${s.modeloNegocio === 'licencia' ? 'Licencia de Uso — Derecho de uso exclusivo para el sitio del cliente' : 'Propiedad Total del Código — Incluyendo fuente y derechos ilimitados'}
+          </div>
+          <p style="font-size:12px;color:#475569;line-height:1.6;margin:0;">
+            ${s.modeloNegocio === 'licencia' 
+              ? 'El cliente adquiere una licencia de uso exclusiva para su sitio web. El plugin sigue funcionando indefinidamente. Soporte y actualizaciones futuras se cotizan por separado.' 
+              : 'Con el pago total, el cliente adquiere la propiedad completa del plugin desarrollado específicamente para su institución. El desarrollador conserva derechos sobre el framework base y componentes reutilizables para otros proyectos. Ambas partes pueden comercializar libremente sus versiones sin competencia desleal.'}
+          </p>
+        </div>
+      </div>
+
+      <!-- GARANTÍA -->
+      ${garantiaHTML ? `
+      <div class="pf-section">
+        <div class="pf-section-title">Garantía y Soporte Post-Entrega</div>
+        <div class="pf-guarantee">
+          <ul>${garantiaHTML}</ul>
+        </div>
+      </div>` : ''}
+
+      <!-- NOTAS -->
+      ${notasHTML ? `
+      <div class="pf-section">
+        <div class="pf-section-title">Notas</div>
+        <div class="pf-notes"><ul>${notasHTML}</ul></div>
+      </div>` : ''}
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="pf-footer">
+      <div class="pf-footer-note">
+        Esta proforma tiene carácter informativo. Para proceder, confirmar por escrito la aceptación del alcance, precio y condiciones de pago.
+      </div>
+      <div class="pf-sig">
+        <div class="pf-sig-title">A&amp;G Develop</div>
+        <div class="pf-sig-name">Christian Aguirre</div>
+        <div class="pf-sig-contact">
+          christian.david.aguire@gmail.com<br>
+          0984761825
+        </div>
+      </div>
+    </div>
+
+  </div>`;
+
+  document.getElementById('proforma-preview').innerHTML = html;
+}
+
+// ──────────────────────────────────────────────
+// EXPORT / IMPORT JSON
+// ──────────────────────────────────────────────
+function getStateSnapshot() {
+  readFormInputs();
+  return JSON.parse(JSON.stringify(state));
+}
+
+function exportJSON() {
+  readFormInputs();
+  const snap = getStateSnapshot();
+  const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.ref || 'cotizacion'}.json`;
+  a.click();
+}
+
+function importJSON() {
+  document.getElementById('json-import-input').click();
+}
+
+function handleJSONImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      Object.assign(state, data);
+      syncFormInputs();
+      renderLists();
+      render();
+    } catch(err) {
+      alert('Error al leer el JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ──────────────────────────────────────────────
+// SAVE HTML (proforma limpia, sin form)
+// ──────────────────────────────────────────────
+function saveHTML() {
+  render();
+  const content = document.getElementById('proforma-content');
+  if (!content) return;
+
+  const styles = Array.from(document.styleSheets)
+    .map(sheet => {
+      try { return Array.from(sheet.cssRules).map(r => r.cssText).join('\n'); }
+      catch(e) { return ''; }
+    }).join('\n');
+
+  const fullHTML = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Proforma ${state.ref} — Christian Aguirre</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: #f0f2f5; padding: 40px 20px; }
+@media print {
+  body { background: white; padding: 0; }
+  .proforma { box-shadow: none; border-radius: 0; max-width: 100%; }
+  .pf-header, .pf-meta, .pf-price-box, thead th {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+${styles}
+</style>
+</head>
+<body>
+${content.outerHTML}
+</body>
+</html>`;
+
+  const blob = new Blob([fullHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PROFORMA-${state.ref || 'nueva'}.html`;
+  a.click();
+}
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadDefaults();
+});
+</script>
+
+</body>
+</html>

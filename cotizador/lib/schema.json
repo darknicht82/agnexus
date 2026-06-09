@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CotizacionProforma",
+  "type": "object",
+  "required": [
+    "ref",
+    "fecha",
+    "validez",
+    "moneda",
+    "proyectoNombre",
+    "precioCore",
+    "entregablesCore"
+  ],
+  "properties": {
+    "ref": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$", "minLength": 3 },
+    "fecha": { "type": "string", "format": "date" },
+    "validez": { "type": "string", "format": "date" },
+    "moneda": { "type": "string", "enum": ["USD", "EUR"] },
+    "clienteNombre": { "type": "string" },
+    "clienteEmpresa": { "type": "string" },
+    "clienteEmail": { "type": "string" },
+    "proyectoNombre": { "type": "string", "minLength": 1 },
+    "proyectoSubtitulo": { "type": "string" },
+    "proyectoDesc": { "type": "string" },
+    "precioCore": { "type": "number" },
+    "precioMensual": { "type": "number" },
+    "precioModelo": {
+      "type": "string",
+      "enum": ["total", "mensual", "unico", "proyecto_mensual"]
+    },
+    "precioEtiqueta": { "type": "string" },
+    "precioMensualConcepto": { "type": "string" },
+    "duracionMeses": { "type": "number" },
+    "precioMeses": { "type": "number" },
+    "desglosePrecio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "partida": { "type": "string" },
+          "detalle": { "type": "string" },
+          "monto": { "type": "number" },
+          "cantidad": { "type": "number" },
+          "unidad": { "type": "string" },
+          "subtotal": { "type": "number" }
+        }
+      }
+    },
+    "desgloseHideSubtotals": { "type": "boolean" },
+    "desgloseHideTotales": { "type": "boolean" },
+    "desgloseTotalLabel": { "type": "string" },
+    "notasTitulo": { "type": "string" },
+    "escenariosImplementacion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "nombre": { "type": "string" },
+          "resumen": { "type": "string" },
+          "precioUsd": { "type": "number" },
+          "semanas": { "type": "string" },
+          "recomendado": { "type": "boolean" },
+          "nota": { "type": "string" }
+        }
+      }
+    },
+    "pagosMensuales": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "periodo": { "type": "string" },
+          "monto": { "type": "number" },
+          "condicion": { "type": "string" }
+        }
+      }
+    },
+    "adicionalActivo": { "type": "boolean" },
+    "adicionalNombre": { "type": "string" },
+    "adicionalPrecio": { "type": "number" },
+    "adicionalPrecioModelo": { "type": "string" },
+    "adicionalPrecioMensual": { "type": "number" },
+    "entregablesCore": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["nombre", "desc"],
+        "properties": {
+          "nombre": { "type": "string" },
+          "desc": { "type": "string" },
+          "opcional": { "type": "boolean" }
+        }
+      }
+    },
+    "entregablesAdicional": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nombre": { "type": "string" },
+          "desc": { "type": "string" },
+          "opcional": { "type": "boolean" }
+        }
+      }
+    },
+    "noIncluye": { "type": "array", "items": { "type": "string" } },
+    "hitos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nombre": { "type": "string" },
+          "porcentaje": { "type": "number" },
+          "condicion": { "type": "string" }
+        }
+      }
+    },
+    "hitosIntro": { "type": "string" },
+    "semanas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "desc": { "type": "string" } }
+      }
+    },
+    "plazoTitulo": { "type": "string" },
+    "plazoEntrega": { "type": "string" },
+    "plazoNota": { "type": "string" },
+    "condiciones": { "type": "array", "items": { "type": "string" } },
+    "garantia": { "type": "array", "items": { "type": "string" } },
+    "notas": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

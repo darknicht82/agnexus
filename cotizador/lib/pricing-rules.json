@@ -1,0 +1,28 @@
+{
+  "rates": {
+    "wordpress_plugin": "$22–25/h",
+    "api_backend": "$22–25/h",
+    "frontend": "$18–20/h",
+    "devops": "$20–22/h",
+    "llm_integration": "+$5/h sobre base"
+  },
+  "golden_rule": "Si el scope estimado supera el precio propuesto en más de 15%, sugerir ajuste antes de cerrar.",
+  "optional_module": "Módulos adicionales: +$250–$400 sobre el core si agregan >15h.",
+  "standard_clauses": [
+    "Plazo inicia desde credenciales Y anticipo — no desde la firma",
+    "Desplazamiento de plazo si materiales llegan tarde",
+    "Acceso externo requiere confirmación escrita del responsable técnico",
+    "Scope creep: funcionalidad no listada se cotiza aparte",
+    "IA conversacional/chatbot: aclarar explícitamente si no incluye"
+  ],
+  "default_hitos": [
+    { "nombre": "Anticipo para inicio", "porcentaje": 40, "condicion": "Al confirmar el proyecto" },
+    { "nombre": "Primera entrega funcional", "porcentaje": 30, "condicion": "Entrega parcial verificada" },
+    { "nombre": "Entrega final aprobada", "porcentaje": 30, "condicion": "Proyecto en producción" }
+  ],
+  "default_garantia": [
+    "30 días de soporte post-entrega para bugs dentro del alcance definido",
+    "Correcciones sin costo adicional durante ese período",
+    "Ajustes por cambios en API o alcance se cotizan por separado"
+  ]
+}

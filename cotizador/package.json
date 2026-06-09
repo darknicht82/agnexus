@@ -1,0 +1,22 @@
+{
+  "name": "@agnexus/cotizador",
+  "version": "1.0.0",
+  "description": "Cotizador A&G — proformas JSON→HTML, MCP y API HTTP local",
+  "private": true,
+  "scripts": {
+    "generate": "node generate.js",
+    "mcp": "node mcp/server.js",
+    "http": "node http/server.js",
+    "test:smoke": "node test/smoke.js",
+    "batch:venus-joma": "node scripts/run-batch.js venus-joma",
+    "batch:venus-dejabu": "node scripts/run-batch.js venus-dejabu",
+    "batch:galavail-hiro": "node scripts/run-batch.js galavail-hiro",
+    "export:word": "python scripts/export-proforma-docx.py",
+    "descriptions:apply": "node scripts/apply-proforma-descriptions.js",
+    "outputs:regenerate": "node scripts/regenerate-all-outputs.js",
+    "export:docx": "python scripts/export-proforma-docx.py"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0"
+  }
+}

@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+__pycache__/
+*.pyc
+
+# Datos comerciales (no subir)
+cotizaciones/*.json
+outputs/*
+!outputs/.gitkeep
+
+# Caché / pruebas locales
+outputs/_smoke-test/
+outputs/_cache/
+
+# Secretos / env local
+.env
+.env.*
+*.local
+
+# Artefactos Office temporales
+~$*.docx
+*.docx
